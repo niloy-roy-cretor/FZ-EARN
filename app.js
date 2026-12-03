@@ -16,15 +16,17 @@ const fallbackName = q.get("uname") || localStorage.getItem("fz_uname") || "Memb
 const user = tgUser ? tgUser : { first_name: fallbackName, id: fallbackId };
 document.getElementById("userBadge").innerText = user.first_name + " (" + user.id + ")";
 
-if (q.get("bot")) localStorage.setItem("fz_bot", q.get("bot"));
+// ✅ সঠিক বটের ইউজারনেম ফিক্স করা হয়েছে
+const botUsername = "fz_eran_bot";
 if (q.get("ref")) localStorage.setItem("fz_ref_" + user.id, q.get("ref"));
-const botUsername = localStorage.getItem("fz_bot") || "FZ_EARN_bot";
 const refCount = parseInt(localStorage.getItem("fz_ref_" + user.id) || "0");
 
 let bal = parseInt(localStorage.getItem("fz_bal_" + user.id) || "0");
 document.getElementById("bal").innerText = bal;
 document.getElementById("refCountTxt").innerText = refCount;
 document.getElementById("wdRefTxt").innerText = refCount;
+
+// সঠিক রেফার লিংক তৈরি
 const refLink = "https://t.me/" + botUsername + "?start=" + user.id;
 document.getElementById("refLinkBox").value = refLink;
 
