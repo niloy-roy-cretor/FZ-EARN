@@ -1,5 +1,5 @@
 // ===== বিজ্ঞাপন সেটিংস =====
-const DAILY_AD_LIMIT = 15;   // দিনে সর্বোচ্চ ১৫টি বিজ্ঞাপন
+const DAILY_AD_LIMIT = 15;   // দিনে সর্বোচ্চ ১০টি বিজ্ঞাপন
 const AD_REWARD_TAKA = 5;    // প্রতি বিজ্ঞাপনে ৫ টাকা
 const AD_WAIT_SECONDS = 15;  // পুরো ১৫ সেকেন্ড দেখতে হবে
 
