@@ -5,27 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>FZ EARN - টেলিগ্রাম আর্নিং মিনি অ্যাপ</title>
   
-  <!-- টেলিগ্রামের অফিশিয়াল WebApp স্ক্রিপ্ট -->
+  <!-- টেলিগ্রাম WebApp স্ক্রিপ্ট -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   
-  <!-- গ্লাস শাইন সিএসএস স্টাইল -->
+  <!-- সিএসএস ফাইল -->
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <!-- ১. ওয়েলকাম স্ক্রিন কন্টেইনার (welcome.js এখান থেকেই লোড হবে) -->
+  <!-- ১. ওয়েলকাম স্ক্রিন কন্টেইনার -->
   <div id="welcomeRoot"></div>
 
-  <!-- ২. নোটিফিকেশন টোস্ট (পপ-আপ বার্তা দেখানোর জন্য) -->
+  <!-- ২. নোটিফিকেশন টোস্ট মেসেজ -->
   <div id="toast" class="toast-box"></div>
 
   <!-- ৩. মূল অ্যাপ কন্টেইনার -->
   <div class="app-wrapper">
 
-    <!-- ==================== ট্যাব ১: হোম পেজ (ড্যাশবোর্ড) ==================== -->
+    <!-- ==================== ট্যাব ১: হোম পেজ ==================== -->
     <section id="tab-home" class="tab-page active">
       
-      <!-- টপ মেইন ব্যালেন্স কার্ড (গোল্ডেন গ্লাস লুক) -->
+      <!-- মেইন ব্যালেন্স কার্ড -->
       <div class="glass-card main-balance-card">
         <div class="card-top-header">
           <div class="brand-info">
@@ -35,12 +35,11 @@
               <p class="brand-sub">সহজে আয় করুন প্রতিদিন</p>
             </div>
           </div>
-          <div class="user-avatar-badge" title="প্রোফাইল">
+          <div class="user-avatar-badge">
             <span>👤</span>
           </div>
         </div>
 
-        <!-- ব্যালেন্স শো করার অংশ -->
         <div class="balance-display-box">
           <span class="bal-label">আপনার মোট ব্যালেন্স</span>
           <div class="bal-amount-wrap">
@@ -52,8 +51,8 @@
         </div>
       </div>
 
-      <!-- কাজ করার নিয়ম ব্যানার (মিষ্টি কুমড়া বটের মতো) -->
-      <div class="glass-card rules-banner" onclick="openRulesModal()">
+      <!-- কাজ করার নিয়ম ব্যানার (ক্লিক করলে পপ-আপ ওপেন হবে) -->
+      <div class="glass-card rules-banner" onclick="openRulesModal()" style="cursor: pointer;">
         <div class="rules-content">
           <span class="rules-icon">📖</span>
           <div>
@@ -64,34 +63,34 @@
         <span class="rules-arrow">➔</span>
       </div>
 
-      <!-- ৪টি স্ট্যাটাস গ্রিড কার্ড (২x২ বক্স) -->
+      <!-- ৪টি স্ট্যাটাস গ্রিড বক্স (ক্লিক করলেই কাজ হবে) -->
       <div class="stats-grid-container">
         
-        <!-- গ্রিড ১: আজকের বিজ্ঞাপন বাকি -->
-        <div class="glass-card stat-item-card">
+        <!-- ১. বিজ্ঞাপন (ক্লিক করলে অ্যাড চালু হবে) -->
+        <div class="glass-card stat-item-card" onclick="watchAd()">
           <span class="stat-icon icon-eye">👁️</span>
           <span class="stat-name">আজকের অ্যাড</span>
-          <span class="stat-value"><span id="adsLeft">15</span>/15</span>
+          <span class="stat-value"><span id="adsLeft">10</span>/10</span>
           <span class="stat-footer-tag">রিসেট: ২৪ ঘণ্টা</span>
         </div>
 
-        <!-- গ্রিড ২: মোট রেফারেল সংখ্যা -->
-        <div class="glass-card stat-item-card">
+        <!-- ২. রেফারেল (ক্লিক করলে রেফার পেজ খুলবে) -->
+        <div class="glass-card stat-item-card" onclick="openTab('refer')">
           <span class="stat-icon icon-users">👥</span>
           <span class="stat-name">মোট রেফারেল</span>
           <span class="stat-value"><span id="refCountTxt">0</span> জন</span>
           <span class="stat-footer-tag">+৳১৫ প্রতি রেফারে</span>
         </div>
 
-        <!-- গ্রিড ৩: আজকের স্পিন বাকি -->
-        <div class="glass-card stat-item-card" onclick="openTab('spin', document.querySelectorAll('.nav-btn')[1])">
+        <!-- ৩. স্পিন (ক্লিক করলে স্পিন পেজ খুলবে) -->
+        <div class="glass-card stat-item-card" onclick="openTab('spin')">
           <span class="stat-icon icon-wheel">🎡</span>
           <span class="stat-name">লাকি স্পিন</span>
           <span class="stat-value">১টি বাকি</span>
           <span class="stat-footer-tag">ঘুরিয়ে জিতুন</span>
         </div>
 
-        <!-- গ্রিড ৪: ডেইলি বোনাস -->
+        <!-- ৪. ডেইলি বোনাস (ক্লিক করলে সরাসরি বোনাস যোগ হবে) -->
         <div class="glass-card stat-item-card" onclick="claimBonus()">
           <span class="stat-icon icon-gift">🎁</span>
           <span class="stat-name">ডেইলি বোনাস</span>
@@ -101,7 +100,7 @@
 
       </div>
 
-      <!-- হাইলাইট করা হট বাটন (অ্যাড দেখার ডায়নামিক বাটন) -->
+      <!-- হাইলাইট অ্যাড বাটন -->
       <div class="featured-ad-box">
         <button id="adBtn" class="shiny-pill-btn" onclick="watchAd()">
           <span class="btn-live-badge">🔥 নতুন</span>
@@ -110,12 +109,11 @@
         </button>
       </div>
 
-      <!-- দ্রুত কাজ সেকশন (Quick Actions) -->
+      <!-- দ্রুত কাজ সেকশন -->
       <div class="glass-card quick-actions-section">
         <h3 class="section-heading">📋 দ্রুত কাজ</h3>
         
-        <!-- টাস্ক ১: চাকা ঘোরান -->
-        <div class="quick-row-item" onclick="openTab('spin', document.querySelectorAll('.nav-btn')[1])">
+        <div class="quick-row-item" onclick="openTab('spin')">
           <div class="q-left">
             <span class="q-icon">🎡</span>
             <span class="q-title">চাকা ঘুরিয়ে আয় (Spin)</span>
@@ -123,8 +121,7 @@
           <span class="q-arrow">›</span>
         </div>
 
-        <!-- টাস্ক ২: টাকা উত্তোলন -->
-        <div class="quick-row-item" onclick="openTab('withdraw', document.querySelectorAll('.nav-btn')[2])">
+        <div class="quick-row-item" onclick="openTab('withdraw')">
           <div class="q-left">
             <span class="q-icon">💸</span>
             <span class="q-title">টাকা উত্তোলন (বিকাশ / নগদ)</span>
@@ -132,7 +129,6 @@
           <span class="q-arrow">›</span>
         </div>
 
-        <!-- টাস্ক ৩: রেফারেল লিংক কপি -->
         <div class="quick-row-item" onclick="copyRef()">
           <div class="q-left">
             <span class="q-icon">🔗</span>
@@ -151,7 +147,7 @@
         <h3 class="section-title">🎡 ক্লাসিক লাকি স্পিন</h3>
         <p class="section-sub">প্রতিদিন বিনামূল্যে চাকা ঘুরিয়ে আকর্ষণীয় পুরস্কার জিতুন!</p>
 
-        <!-- স্পিন হুইল কন্টেইনার -->
+        <!-- স্পিন চাকা -->
         <div class="wheel-outer-ring">
           <div id="wheel" class="wheel-circle">
             <div class="segment seg-1"><span>৳২০</span></div>
@@ -184,7 +180,6 @@
           <p>• আপনার রেফার: <strong id="wdRefTxt">0</strong> / ১০ জন</p>
         </div>
 
-        <!-- পেমেন্ট মেথড নির্বাচন -->
         <div class="method-selector-grid">
           <button id="mBkash" class="method-btn active" onclick="setMethod('bKash')">
             📱 বিকাশ (bKash)
@@ -194,7 +189,6 @@
           </button>
         </div>
 
-        <!-- নম্বর ইনপুট ঘর -->
         <div class="input-field-group">
           <label>আপনার ১১ ডিজিটের পার্সোনাল নম্বর:</label>
           <input type="tel" id="wdNum" placeholder="017XXXXXXXX" maxlength="11" />
@@ -215,7 +209,6 @@
         </div>
         <p class="section-sub">প্রতিটি সফল রেফারে আপনি পাবেন ৳১৫ টাকা বোনাস!</p>
 
-        <!-- রেফারেল লিংক প্রদর্শন বক্স -->
         <div class="ref-input-container">
           <input type="text" id="refLinkBox" readonly />
         </div>
@@ -231,39 +224,43 @@
       </div>
     </section>
 
-  </div> <!-- /app-wrapper -->
+  </div>
 
-  <!-- ৫. নিচের গ্লাস ন্যাভিগেশন বার (Bottom Nav) -->
+  <!-- ৪. নিচের গ্লাস ন্যাভিগেশন বার -->
   <nav class="bottom-nav-bar">
-    <button class="nav-btn active" onclick="openTab('home', this)">
+    <button id="nav-home" class="nav-btn active" onclick="openTab('home')">
       <span class="nav-icon">🏠</span>
       <span class="nav-label">হোম</span>
     </button>
-    <button class="nav-btn" onclick="openTab('spin', this)">
+    <button id="nav-spin" class="nav-btn" onclick="openTab('spin')">
       <span class="nav-icon">🎡</span>
       <span class="nav-label">স্পিন</span>
     </button>
-    <button class="nav-btn" onclick="openTab('withdraw', this)">
+    <button id="nav-withdraw" class="nav-btn" onclick="openTab('withdraw')">
       <span class="nav-icon">💳</span>
       <span class="nav-label">উইথড্র</span>
     </button>
-    <button class="nav-btn" onclick="openTab('refer', this)">
+    <button id="nav-refer" class="nav-btn" onclick="openTab('refer')">
       <span class="nav-icon">👥</span>
       <span class="nav-label">রেফার</span>
     </button>
   </nav>
 
-  <!-- কাজ করার নিয়ম জানার পপ-আপ মডাল -->
+  <!-- ৫. কাজ করার নিয়ম পপ-আপ মডাল (১০০% নিখুঁত) -->
   <div id="rulesModal" class="modal-backdrop" onclick="closeRulesModal()">
     <div class="glass-card modal-sheet" onclick="event.stopPropagation()">
-      <h3 style="color:#fde047; margin-bottom:12px;">📖 কাজ করার নিয়মাবলী</h3>
-      <p style="font-size:13.5px; line-height:1.6; color:#e2e8f0; text-align:left;">
-        ১. <strong>বিজ্ঞাপন দেখে আয়:</strong> প্রতিদিন ১৫টি ভিডিও বিজ্ঞাপন দেখে প্রতিটিতে ৫ টাকা করে আয় করুন।<br><br>
-        ২. <strong>লাকি স্পিন:</strong> চাকা ঘুরিয়ে জিতে নিন ২০ টাকা পর্যন্ত আকর্ষণীয় বোনাস।<br><br>
-        ৩. <strong>রেফারেল বোনাস:</strong> বন্ধুদের ইনভাইট করলেই পাবেন ইনস্ট্যান্ট ১৫ টাকা বোনাস।<br><br>
-        ৪. <strong>টাকা উত্তোলন:</strong> মোট ৩০০ টাকা এবং ১০টি রেফার হলেই বিকাশ বা নগদে সরাসরি পেমেন্ট নিতে পারবেন।
-      </p>
-      <button class="glass-action-btn gold-btn" style="margin-top:15px; padding:10px;" onclick="closeRulesModal()">ঠিক আছে, বুঝেছি 👍</button>
+      <div style="font-size: 38px; margin-bottom: 8px;">📖</div>
+      <h3 style="color:#fde047; font-size:18px; font-weight:800; margin-bottom:14px;">কাজ করার সহজ নিয়মাবলী</h3>
+      <div style="font-size:13.5px; line-height:1.7; color:#e2e8f0; text-align:left; background:rgba(0,0,0,0.3); padding:14px; border-radius:14px; border:1px solid rgba(255,255,255,0.08);">
+        🔹 <b>বিজ্ঞাপন দেখে আয়:</b> প্রতিদিন ১০টি ভিডিও দেখে প্রতিটিতে ৫ টাকা করে মোট ৫০ টাকা আয় করুন।<br>
+        🔹 <b>লাকি স্পিন:</b> চাকা ঘুরিয়ে জিতে নিন ২০ টাকা পর্যন্ত ফ্রি বোনাস।<br>
+        🔹 <b>ডেইলি বোনাস:</b> প্রতিদিন অ্যাপে ঢুকে ১০ টাকা বোনাস সংগ্রহ করুন।<br>
+        🔹 <b>রেফারেল বোনাস:</b> প্রতি বন্ধুকে ইনভাইট করলেই পাবেন ১৫ টাকা।<br>
+        🔹 <b>টাকা উত্তোলন:</b> ব্যালেন্সে ৩০০ টাকা এবং ১০টি রেফার হলেই বিকাশ বা নগদে সরাসরি পেমেন্ট পেয়ে যাবেন।
+      </div>
+      <button class="glass-action-btn gold-btn" style="margin-top:16px; padding:12px;" onclick="closeRulesModal()">
+        ঠিক আছে, বুঝেছি 👍
+      </button>
     </div>
   </div>
 
@@ -273,13 +270,36 @@
   <script src="spin.js"></script>
   <script src="ads.js"></script>
 
+  <!-- ১০০% নিরাপদ ও কার্যকর ট্যাব ও মডাল স্ক্রিপ্ট -->
   <script>
-    // নিয়মাবলী পপ-আপ খোলার ফাংশন
-    function openRulesModal() {
-      document.getElementById('rulesModal').style.display = 'flex';
+    // ট্যাব বদলানোর ফাংশন
+    function openTab(name) {
+      document.querySelectorAll('.tab-page').forEach(function(p) {
+        p.classList.remove('active');
+      });
+      document.querySelectorAll('.nav-btn').forEach(function(b) {
+        b.classList.remove('active');
+      });
+
+      var tab = document.getElementById('tab-' + name);
+      if (tab) tab.classList.add('active');
+
+      var navBtn = document.getElementById('nav-' + name);
+      if (navBtn) navBtn.classList.add('active');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    // কাজ করার নিয়ম পপ-আপ খোলার ফাংশন
+    function openRulesModal() {
+      var modal = document.getElementById('rulesModal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    // কাজ করার নিয়ম পপ-আপ বন্ধ করার ফাংশন
     function closeRulesModal() {
-      document.getElementById('rulesModal').style.display = 'none';
+      var modal = document.getElementById('rulesModal');
+      if (modal) modal.style.display = 'none';
     }
   </script>
 </body>
