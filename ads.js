@@ -1,10 +1,20 @@
 // ===== বিজ্ঞাপন সেটিংস =====
-const DAILY_AD_LIMIT = 15;   // দিনে সর্বোচ্চ ১০টি বিজ্ঞাপন
+const DAILY_AD_LIMIT = 10;   // দিনে সর্বোচ্চ ১০টি বিজ্ঞাপন
 const AD_REWARD_TAKA = 5;    // প্রতি বিজ্ঞাপনে ৫ টাকা
 const AD_WAIT_SECONDS = 15;  // পুরো ১৫ সেকেন্ড দেখতে হবে
 
+// মেমোরি থেকে ডেটা নেওয়া
 let adsLeft = getDaily("fz_ads", DAILY_AD_LIMIT);
-document.getElementById("adsLeft").innerText = adsLeft;
+
+// ✅ ফিক্স: পুরোনো মেমোরিতে যদি ১০-এর বেশি (যেমন ১৪) থাকে, তবে সাথে সাথে ১০ বানিয়ে দেওয়া
+if (adsLeft > DAILY_AD_LIMIT || typeof adsLeft !== "number") {
+  adsLeft = DAILY_AD_LIMIT;
+  setDaily("fz_ads", adsLeft);
+}
+
+// স্ক্রিনে দেখানো
+const adsLeftEl = document.getElementById("adsLeft");
+if (adsLeftEl) adsLeftEl.innerText = adsLeft;
 
 let adTimer = null;
 let timeLeft = 0;
@@ -43,7 +53,6 @@ function showAdModal() {
     if (timeLeft > 0) {
       updateModalContent();
     } else {
-      // ১৫ সেকেন্ড শেষ হলে
       clearInterval(adTimer);
       rewardUser();
     }
@@ -71,19 +80,20 @@ function updateModalContent() {
   `;
 }
 
-// ১৫ সেকেন্ডের আগে স্কিপ করলে
+// স্কিপ করলে
 function skipAd() {
   clearInterval(adTimer);
   document.getElementById("adModalBox").style.display = "none";
   notify("❌ আপনি পুরো ১৫ সেকেন্ড বিজ্ঞাপন দেখেননি! কোনো টাকা যোগ হয়নি।");
 }
 
-// পুরো ১৫ সেকেন্ড দেখলে রিওয়ার্ড দেওয়া
+// রিওয়ার্ড দেওয়া
 function rewardUser() {
   document.getElementById("adModalBox").style.display = "none";
   adsLeft -= 1;
   setDaily("fz_ads", adsLeft);
-  document.getElementById("adsLeft").innerText = adsLeft;
+  
+  if (adsLeftEl) adsLeftEl.innerText = adsLeft;
   
   addBal(AD_REWARD_TAKA);
   notify("🎉 অভিনন্দন! আপনি সফলভাবে বিজ্ঞাপন দেখে +৳" + AD_REWARD_TAKA + " টাকা পেয়েছেন!");
