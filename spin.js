@@ -14,6 +14,41 @@ const prizes = [
   { name: "খালি", amount: 0 }
 ];
 
+// ✅ হোমপেজের বক্স স্বয়ংক্রিয়ভাবে আপডেট করার ফাংশন
+function syncSpinHomeUI() {
+  if (typeof getDaily !== "function") return;
+  const left = getDaily("fz_spin", DAILY_SPIN_LIMIT);
+
+  // হোমপেজের "লাকি স্পিন" কার্ড খুঁজে আপডেট করা
+  const statCards = document.querySelectorAll(".stat-item-card");
+  statCards.forEach(card => {
+    if (card.innerText.includes("লাকি স্পিন")) {
+      const valEl = card.querySelector(".stat-value");
+      const tagEl = card.querySelector(".stat-footer-tag");
+      if (valEl) {
+        valEl.innerText = left > 0 ? "১টি বাকি" : "০টি বাকি";
+        valEl.style.color = left > 0 ? "#ffffff" : "#ef4444";
+      }
+      if (tagEl) {
+        tagEl.innerText = left > 0 ? "ঘুরিয়ে জিতুন" : "আজকের শেষ";
+        tagEl.style.color = left > 0 ? "#94a3b8" : "#f87171";
+      }
+    }
+  });
+
+  // স্পিন পেজের বাটনের লেখা আপডেট
+  const btn = document.getElementById("spinBtn");
+  if (btn && !isSpinning) {
+    if (left <= 0) {
+      btn.innerText = "⏳ আজকের স্পিন শেষ";
+      btn.style.opacity = "0.7";
+    } else {
+      btn.innerText = "🎡 চাকা ঘোরান";
+      btn.style.opacity = "1";
+    }
+  }
+}
+
 function spinWheel() {
   if (isSpinning) return;
 
@@ -50,11 +85,13 @@ function spinWheel() {
   setTimeout(() => {
     isSpinning = false;
     btn.disabled = false;
-    btn.innerText = "🎡 চাকা ঘোরান";
 
     // স্পিন সংখ্যা ১ কমিয়ে সেভ করা
     spinsLeft -= 1;
     setDaily("fz_spin", spinsLeft);
+
+    // ✅ সাথে সাথে হোমপেজে লেখা পরিবর্তন করে "০টি বাকি" করে দেওয়া
+    syncSpinHomeUI();
 
     // ফলাফল নোটিফিকেশন ও ব্যালেন্স যোগ
     if (winningPrize.amount > 0) {
@@ -65,3 +102,8 @@ function spinWheel() {
     }
   }, 4600);
 }
+
+// অ্যাপ ওপেন হলেই হোমপেজের লেখা ঠিক করা
+window.addEventListener("DOMContentLoaded", syncSpinHomeUI);
+setTimeout(syncSpinHomeUI, 300);
+setTimeout(syncSpinHomeUI, 1200);
