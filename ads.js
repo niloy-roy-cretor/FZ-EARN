@@ -1,100 +1,94 @@
-// ===== বিজ্ঞাপন সেটিংস =====
+// ==========================================================================
+// 📺 FZ EARN - অফিসিয়াল ADSGRAM বিজ্ঞাপন সিস্টেম
+// ==========================================================================
+
 const DAILY_AD_LIMIT = 10;   // দিনে সর্বোচ্চ ১০টি বিজ্ঞাপন
-const AD_REWARD_TAKA = 5;    // প্রতি বিজ্ঞাপনে ৫ টাকা
-const AD_WAIT_SECONDS = 15;  // পুরো ১৫ সেকেন্ড দেখতে হবে
+const AD_REWARD_TAKA = 5;    // প্রতি বিজ্ঞাপনে ৫ টাকা পুরস্কার
+const ADSGRAM_BLOCK_ID = "63907"; // ✅ আপনার অফিশিয়াল Adsgram Block ID
 
-// মেমোরি থেকে ডেটা নেওয়া
-let adsLeft = getDaily("fz_ads", DAILY_AD_LIMIT);
+// Adsgram-এর অফিশিয়াল স্ক্রিপ্ট স্বয়ংক্রিয়ভাবে লোড করা
+(function loadAdsgramSDK() {
+  if (!window.Adsgram) {
+    const script = document.createElement("script");
+    script.src = "https://sad.adsgram.ai/js/sad.min.js";
+    script.async = true;
+    document.head.appendChild(script);
+  }
+})();
 
-// ✅ ফিক্স: পুরোনো মেমোরিতে যদি ১০-এর বেশি (যেমন ১৪) থাকে, তবে সাথে সাথে ১০ বানিয়ে দেওয়া
+// আজকের বিজ্ঞাপনের হিসাব বের করা
+let adsLeft = (typeof getDaily === "function") ? getDaily("fz_ads", DAILY_AD_LIMIT) : DAILY_AD_LIMIT;
+
+// ১০-এর বেশি সংখ্যা যেন কোনো অবস্থাতেই না দেখায়
 if (adsLeft > DAILY_AD_LIMIT || typeof adsLeft !== "number") {
   adsLeft = DAILY_AD_LIMIT;
-  setDaily("fz_ads", adsLeft);
+  if (typeof setDaily === "function") setDaily("fz_ads", adsLeft);
 }
 
 // স্ক্রিনে দেখানো
 const adsLeftEl = document.getElementById("adsLeft");
 if (adsLeftEl) adsLeftEl.innerText = adsLeft;
 
-let adTimer = null;
-let timeLeft = 0;
+let isAdLoading = false;
 
+// বিজ্ঞাপন দেখার মূল ফাংশন
 function watchAd() {
+  if (isAdLoading) return;
+
+  // লিমিট চেক
   if (adsLeft <= 0) {
     return notify("⏳ আজকের " + DAILY_AD_LIMIT + "টি বিজ্ঞাপন শেষ! আগামীকাল আবার দেখুন।");
   }
 
-  // ১৫ সেকেন্ডের কাউন্টডাউন শুরু
-  timeLeft = AD_WAIT_SECONDS;
-  showAdModal();
-}
-
-// বিজ্ঞাপন পপ-আপ স্ক্রিন
-function showAdModal() {
-  let modal = document.getElementById("adModalBox");
-  if (!modal) {
-    modal = document.createElement("div");
-    modal.id = "adModalBox";
-    modal.style = `
-      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.92); z-index: 99999;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      color: #fff; font-family: sans-serif; text-align: center; padding: 20px; box-sizing: border-box;
-    `;
-    document.body.appendChild(modal);
+  // Adsgram SDK চেক
+  if (!window.Adsgram) {
+    return notify("⚠️ বিজ্ঞাপন লোড হচ্ছে, ২ সেকেন্ড পর আবার চেষ্টা করুন...");
   }
 
-  modal.style.display = "flex";
-  updateModalContent();
+  const btn = document.getElementById("adBtn");
+  if (btn) btn.innerText = "বিজ্ঞাপন লোড হচ্ছে...";
+  isAdLoading = true;
 
-  // ১৫ সেকেন্ড টাইমার
-  adTimer = setInterval(() => {
-    timeLeft--;
-    if (timeLeft > 0) {
-      updateModalContent();
-    } else {
-      clearInterval(adTimer);
-      rewardUser();
-    }
-  }, 1000);
+  try {
+    // আপনার ৬৩৯০৭ ব্লকে ভিডিও কল করা
+    const AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
+
+    AdController.show()
+      .then((result) => {
+        // ✅ ব্যবহারকারী সফলভাবে পুরো বিজ্ঞাপন দেখেছে
+        isAdLoading = false;
+        if (btn) btn.innerText = "বিজ্ঞাপন দেখুন (+৳" + AD_REWARD_TAKA + " টাকা)";
+        rewardUser();
+      })
+      .catch((result) => {
+        // ❌ ব্যবহারকারী আগেই কেটে দিয়েছে বা কোনো নেটওয়ার্ক সমস্যা হয়েছে
+        isAdLoading = false;
+        if (btn) btn.innerText = "বিজ্ঞাপন দেখুন (+৳" + AD_REWARD_TAKA + " টাকা)";
+        
+        if (result && result.error) {
+          notify("⚠️ বর্তমানে কোনো বিজ্ঞাপন পাওয়া যায়নি, একটু পর চেষ্টা করুন।");
+        } else {
+          notify("❌ আপনি পুরো ভিডিও দেখেননি! তাই কোনো রিওয়ার্ড যোগ হয়নি।");
+        }
+      });
+
+  } catch (error) {
+    isAdLoading = false;
+    if (btn) btn.innerText = "বিজ্ঞাপন দেখুন (+৳" + AD_REWARD_TAKA + " টাকা)";
+    notify("⚠️ বিজ্ঞাপন চালু করতে সমস্যা হচ্ছে, একটু পর চেষ্টা করুন।");
+  }
 }
 
-// পপ-আপ স্ক্রিনের লেখা
-function updateModalContent() {
-  const modal = document.getElementById("adModalBox");
-  modal.innerHTML = `
-    <div style="background:#1a1a2e; border: 2px solid #e94560; border-radius: 16px; padding: 25px; max-width: 320px; width: 100%;">
-      <div style="font-size: 45px; margin-bottom: 10px;">📺</div>
-      <h3 style="margin: 0 0 10px 0; color: #ffeb3b;">বিজ্ঞাপন চলছে...</h3>
-      <p style="font-size: 14px; color: #ccc; margin-bottom: 15px;">পুরো ১৫ সেকেন্ড না দেখলে কোনো রিওয়ার্ড পাবেন না!</p>
-      
-      <div style="font-size: 28px; font-weight: bold; color: #00ffcc; margin: 15px 0;">
-        ⏳ ${timeLeft} সেকেন্ড বাকি
-      </div>
-
-      <button onclick="skipAd()" style="
-        background: #e94560; color: #fff; border: none; padding: 10px 20px;
-        border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px;
-      ">❌ বন্ধ করুন (Skip)</button>
-    </div>
-  `;
-}
-
-// স্কিপ করলে
-function skipAd() {
-  clearInterval(adTimer);
-  document.getElementById("adModalBox").style.display = "none";
-  notify("❌ আপনি পুরো ১৫ সেকেন্ড বিজ্ঞাপন দেখেননি! কোনো টাকা যোগ হয়নি।");
-}
-
-// রিওয়ার্ড দেওয়া
+// সফলভাবে বিজ্ঞাপন দেখা শেষ হলে পুরস্কার দেওয়া
 function rewardUser() {
-  document.getElementById("adModalBox").style.display = "none";
   adsLeft -= 1;
-  setDaily("fz_ads", adsLeft);
+  if (typeof setDaily === "function") setDaily("fz_ads", adsLeft);
   
   if (adsLeftEl) adsLeftEl.innerText = adsLeft;
   
-  addBal(AD_REWARD_TAKA);
+  if (typeof addBal === "function") {
+    addBal(AD_REWARD_TAKA);
+  }
+  
   notify("🎉 অভিনন্দন! আপনি সফলভাবে বিজ্ঞাপন দেখে +৳" + AD_REWARD_TAKA + " টাকা পেয়েছেন!");
 }
